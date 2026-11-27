@@ -1,19 +1,14 @@
-
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import {
     FaSearch,
     FaSlidersH
 } from "react-icons/fa";
 
-import { useAuth } from "../../context/AuthContext";
 import { getPublicProducts } from "../../api/productApi";
 import ProductCard from "../../components/products/ProductCard";
+import Navbar from "../../components/layout/Navbar";
 
 export default function PublicProductsPage() {
-    const { user, isAuthenticated, logout } = useAuth();
-    const navigate = useNavigate();
-
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -27,25 +22,6 @@ export default function PublicProductsPage() {
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState(1);
 
-    // Redirect according to the user's role
-    const getDashboardPath = () => {
-        if (user?.role === "admin") {
-            return "/admin";
-        }
-
-        if (user?.role === "lender") {
-            return "/lender";
-        }
-
-        return "/renter";
-    };
-
-    // Logout the current user
-    const handleLogout = () => {
-        logout();
-        navigate("/");
-    };
-
     // Fetch products
     const fetchProducts = async (currentPage = page) => {
         setLoading(true);
@@ -57,11 +33,25 @@ export default function PublicProductsPage() {
                 limit: 12,
             };
 
-            if (search.trim()) params.search = search.trim();
-            if (category) params.category = category;
-            if (city.trim()) params.city = city.trim();
-            if (minPrice !== "") params.minPrice = minPrice;
-            if (maxPrice !== "") params.maxPrice = maxPrice;
+            if (search.trim()) {
+                params.search = search.trim();
+            }
+
+            if (category) {
+                params.category = category;
+            }
+
+            if (city.trim()) {
+                params.city = city.trim();
+            }
+
+            if (minPrice !== "") {
+                params.minPrice = minPrice;
+            }
+
+            if (maxPrice !== "") {
+                params.maxPrice = maxPrice;
+            }
 
             const response = await getPublicProducts(params);
 
@@ -77,6 +67,7 @@ export default function PublicProductsPage() {
         }
     };
 
+    // Load products when the page changes
     useEffect(() => {
         fetchProducts(page);
     }, [page]);
@@ -85,8 +76,11 @@ export default function PublicProductsPage() {
     const handleSearch = (event) => {
         event.preventDefault();
 
-        setPage(1);
-        fetchProducts(1);
+        if (page === 1) {
+            fetchProducts(1);
+        } else {
+            setPage(1);
+        }
     };
 
     // Clear filters
@@ -98,6 +92,7 @@ export default function PublicProductsPage() {
         setMaxPrice("");
         setPage(1);
 
+        // Fetch all products without filters
         setLoading(true);
         setError("");
 
@@ -123,62 +118,12 @@ export default function PublicProductsPage() {
     return (
         <div className="min-h-screen bg-background">
 
-            {/* Header */}
-            <header className="bg-surface border-b border-border">
-
-                <div className="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
-
-                    <Link
-                        to="/"
-                        className="text-2xl font-bold text-secondary"
-                    >
-                        MMTP
-                    </Link>
-
-                    <div className="flex items-center gap-3">
-
-                        {isAuthenticated ? (
-                            <>
-                                <Link
-                                    to={getDashboardPath()}
-                                    className="px-4 py-2 rounded-xl border border-border hover:bg-background transition"
-                                >
-                                    Dashboard
-                                </Link>
-
-                                <button
-                                    onClick={handleLogout}
-                                    className="px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition"
-                                >
-                                    Logout
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <Link
-                                    to="/login"
-                                    className="px-4 py-2 rounded-xl border border-border hover:bg-background transition"
-                                >
-                                    Login
-                                </Link>
-
-                                <Link
-                                    to="/register"
-                                    className="px-4 py-2 rounded-xl bg-accent text-white hover:opacity-90 transition"
-                                >
-                                    Register
-                                </Link>
-                            </>
-                        )}
-
-                    </div>
-
-                </div>
-
-            </header>
+            {/* Shared Navigation */}
+            <Navbar />
 
             <main className="max-w-7xl mx-auto px-4 py-8">
 
+                {/* Page heading */}
                 <div className="mb-8">
 
                     <h1 className="text-3xl font-bold text-secondary">
@@ -300,6 +245,7 @@ export default function PublicProductsPage() {
 
                     </div>
 
+                    {/* Filter buttons */}
                     <div className="flex flex-wrap gap-3 mt-5">
 
                         <button
@@ -322,13 +268,14 @@ export default function PublicProductsPage() {
 
                 </form>
 
-                {/* Products */}
+                {/* Error message */}
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl">
+                    <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-6">
                         {error}
                     </div>
                 )}
 
+                {/* Products */}
                 {loading ? (
                     <div className="text-center py-20 text-muted">
                         Loading products...

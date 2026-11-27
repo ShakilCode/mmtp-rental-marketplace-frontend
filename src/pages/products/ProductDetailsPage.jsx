@@ -6,6 +6,7 @@ import {
 } from "react-icons/fa";
 
 import { getPublicProduct } from "../../api/productApi";
+import Navbar from "../../components/layout/Navbar";
 
 export default function ProductDetailsPage() {
     const { productId } = useParams();
@@ -45,24 +46,39 @@ export default function ProductDetailsPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                Loading product...
+            <div className="min-h-screen bg-background">
+
+                <Navbar />
+
+                <div className="flex items-center justify-center py-20 text-muted">
+                    Loading product...
+                </div>
+
             </div>
         );
     }
 
     if (error || !product) {
         return (
-            <div className="min-h-screen p-6">
+            <div className="min-h-screen bg-background">
 
-                <Link to="/products" className="text-accent">
-                    <FaArrowLeft className="inline mr-2" />
-                    Back to products
-                </Link>
+                <Navbar />
 
-                <div className="mt-8 text-red-600">
-                    {error || "Product not found"}
-                </div>
+                <main className="p-6">
+
+                    <Link
+                        to="/products"
+                        className="text-accent"
+                    >
+                        <FaArrowLeft className="inline mr-2" />
+                        Back to products
+                    </Link>
+
+                    <div className="mt-8 text-red-600">
+                        {error || "Product not found"}
+                    </div>
+
+                </main>
 
             </div>
         );
@@ -71,23 +87,19 @@ export default function ProductDetailsPage() {
     return (
         <div className="min-h-screen bg-background">
 
-            <header className="bg-surface border-b border-border">
-
-                <div className="max-w-7xl mx-auto px-4 py-5">
-
-                    <Link
-                        to="/products"
-                        className="text-accent flex items-center gap-2"
-                    >
-                        <FaArrowLeft />
-                        Back to products
-                    </Link>
-
-                </div>
-
-            </header>
+            {/* Shared Navigation */}
+            <Navbar />
 
             <main className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+                {/* Back to marketplace */}
+                <Link
+                    to="/products"
+                    className="text-accent flex items-center gap-2 mb-6"
+                >
+                    <FaArrowLeft />
+                    Back to products
+                </Link>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
@@ -153,6 +165,7 @@ export default function ProductDetailsPage() {
                                 : ""}
                         </p>
 
+                        {/* Price */}
                         <div className="mt-6 border-b border-border pb-6">
 
                             <p className="text-sm text-muted">
@@ -161,6 +174,7 @@ export default function ProductDetailsPage() {
 
                             <p className="text-3xl font-bold mt-1">
                                 Rs. {Number(product.pricePerDay).toLocaleString()}
+
                                 <span className="text-base text-muted font-normal">
                                     {" "}per day
                                 </span>
@@ -180,6 +194,7 @@ export default function ProductDetailsPage() {
 
                         </div>
 
+                        {/* Condition and deposit */}
                         <div className="grid grid-cols-2 gap-4 mt-6">
 
                             <div className="p-4 bg-background rounded-xl">
@@ -204,6 +219,7 @@ export default function ProductDetailsPage() {
 
                         </div>
 
+                        {/* Description */}
                         <div className="mt-6">
 
                             <h2 className="font-semibold text-lg">
@@ -216,6 +232,7 @@ export default function ProductDetailsPage() {
 
                         </div>
 
+                        {/* Availability */}
                         <div className="mt-6">
 
                             <h2 className="font-semibold">
@@ -234,9 +251,10 @@ export default function ProductDetailsPage() {
 
                         </div>
 
+                        {/* Rent button */}
                         <Link
                             to="/login"
-                            className="mt-8 block text-center bg-accent text-white py-3 rounded-xl font-semibold"
+                            className="mt-8 block text-center bg-accent text-white py-3 rounded-xl font-semibold hover:opacity-90 transition"
                         >
                             Login to rent this product
                         </Link>
