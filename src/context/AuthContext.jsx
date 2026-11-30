@@ -1,10 +1,10 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
 import api from "../api/api";
 
-// Create the authentication context
+// Create the authentication context.
 const AuthContext = createContext(null);
 
-// Provide authentication information to the entire application
+// Provide authentication information to the entire application.
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
         const savedUser = localStorage.getItem("mmtp_user");
@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
         return localStorage.getItem("mmtp_token");
     });
 
-    // Save the user and token after successful authentication
+    // Save the user and token after successful authentication.
     const saveAuth = (data) => {
         if (data.token && data.user) {
             localStorage.setItem("mmtp_token", data.token);
@@ -27,18 +27,43 @@ export function AuthProvider({ children }) {
         }
     };
 
-    // Register a new user
+    // Update the current user's information without changing the token.
+    // useCallback keeps this function stable between renders.
+    const updateUser = useCallback((updatedUserData) => {
+        if (!updatedUserData) return;
+
+        // Get the latest saved user information.
+        const savedUser = localStorage.getItem("mmtp_user");
+
+        const currentUser = savedUser
+            ? JSON.parse(savedUser)
+            : {};
+
+        // Merge the existing information with the updated information.
+        const updatedUser = {
+            ...currentUser,
+            ...updatedUserData
+        };
+
+        // Save the updated user information in localStorage.
+        localStorage.setItem("mmtp_user", JSON.stringify(updatedUser));
+
+        // Update React state immediately.
+        setUser(updatedUser);
+    }, []);
+
+    // Register a new user.
     const register = async (userData) => {
         const response = await api.post("/users/register", userData);
 
         return response.data;
     };
 
-    // Login using email and password
+    // Login using email and password.
     const login = async (loginData) => {
         const response = await api.post("/users/login", loginData);
 
-        // Save authentication if login is completed directly
+        // Save authentication if login is completed directly.
         if (response.data.token) {
             saveAuth(response.data);
         }
@@ -46,14 +71,14 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Verify the email OTP
+    // Verify the email OTP.
     const verifyEmail = async (verificationData) => {
         const response = await api.post(
             "/users/verify-email",
             verificationData
         );
 
-        // Email verification also completes the first login
+        // Email verification also completes the first login.
         if (response.data.token) {
             saveAuth(response.data);
         }
@@ -61,14 +86,14 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Verify the login OTP
+    // Verify the login OTP.
     const verifyLoginOTP = async (otpData) => {
         const response = await api.post(
             "/users/verify-login-otp",
             otpData
         );
 
-        // Save the authentication after successful OTP verification
+        // Save authentication after successful OTP verification.
         if (response.data.token) {
             saveAuth(response.data);
         }
@@ -76,7 +101,7 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Resend the OTP
+    // Resend the OTP.
     const resendOTP = async (email) => {
         const response = await api.post("/users/resend-otp", {
             email
@@ -85,7 +110,7 @@ export function AuthProvider({ children }) {
         return response.data;
     };
 
-    // Log out the user
+    // Log out the user.
     const logout = () => {
         localStorage.removeItem("mmtp_token");
         localStorage.removeItem("mmtp_user");
@@ -94,6 +119,7 @@ export function AuthProvider({ children }) {
         setUser(null);
     };
 
+    // Determine whether the user is authenticated.
     const isAuthenticated = Boolean(token && user);
 
     return (
@@ -107,6 +133,7 @@ export function AuthProvider({ children }) {
                 verifyEmail,
                 verifyLoginOTP,
                 resendOTP,
+                updateUser,
                 logout
             }}
         >
@@ -115,7 +142,7 @@ export function AuthProvider({ children }) {
     );
 }
 
-// Access authentication information from any component
+// Access authentication information from any component.
 export function useAuth() {
     return useContext(AuthContext);
 }

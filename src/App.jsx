@@ -20,6 +20,9 @@ import LenderProductDetailsPage from "./pages/lender/LenderProductDetailsPage";
 
 import AdminPage from "./pages/admin/AdminPage";
 
+// Import the new profile page.
+import ProfilePage from "./pages/profile/ProfilePage";
+
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -64,6 +67,18 @@ function App() {
                 <Route
                     path="/verify-otp"
                     element={<VerifyLoginOTPPage />}
+                />
+
+                {/* Profile - accessible to all authenticated roles */}
+                <Route
+                    path="/profile"
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["renter", "lender", "admin"]}
+                        >
+                            <ProfilePage />
+                        </ProtectedRoute>
+                    }
                 />
 
                 {/* Renter */}

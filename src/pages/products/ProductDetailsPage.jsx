@@ -6,16 +6,20 @@ import {
 } from "react-icons/fa";
 
 import { getPublicProduct } from "../../api/productApi";
+import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/layout/Navbar";
 
 export default function ProductDetailsPage() {
     const { productId } = useParams();
+
+    const { user, isAuthenticated } = useAuth();
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [selectedImage, setSelectedImage] = useState("");
 
+    // Fetch product details
     useEffect(() => {
         const fetchProduct = async () => {
             setLoading(true);
@@ -27,6 +31,7 @@ export default function ProductDetailsPage() {
                 const data = response.data.product;
 
                 setProduct(data);
+
                 setSelectedImage(
                     data.images?.[0] ||
                     "/images/default-product.png"
@@ -44,6 +49,7 @@ export default function ProductDetailsPage() {
         fetchProduct();
     }, [productId]);
 
+    // Loading state
     if (loading) {
         return (
             <div className="min-h-screen bg-background">
@@ -58,6 +64,7 @@ export default function ProductDetailsPage() {
         );
     }
 
+    // Error state
     if (error || !product) {
         return (
             <div className="min-h-screen bg-background">
@@ -87,7 +94,7 @@ export default function ProductDetailsPage() {
     return (
         <div className="min-h-screen bg-background">
 
-            {/* Shared Navigation */}
+            {/* Navigation */}
             <Navbar />
 
             <main className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
@@ -103,7 +110,7 @@ export default function ProductDetailsPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-                    {/* Images */}
+                    {/* Product images */}
                     <section>
 
                         <div className="bg-surface rounded-2xl border border-border overflow-hidden">
@@ -120,6 +127,7 @@ export default function ProductDetailsPage() {
 
                         </div>
 
+                        {/* Image thumbnails */}
                         {product.images?.length > 1 && (
                             <div className="flex gap-3 mt-4 overflow-x-auto">
 
@@ -146,26 +154,31 @@ export default function ProductDetailsPage() {
 
                     </section>
 
-                    {/* Details */}
+                    {/* Product details */}
                     <section className="bg-surface border border-border rounded-2xl p-6 sm:p-8">
 
+                        {/* Category */}
                         <p className="text-sm text-accent font-medium">
                             {product.category}
                         </p>
 
+                        {/* Title */}
                         <h1 className="text-3xl font-bold mt-2">
                             {product.title}
                         </h1>
 
+                        {/* Location */}
                         <p className="text-muted mt-4 flex items-center gap-2">
                             <FaMapMarkerAlt />
+
                             {product.location?.city}
+
                             {product.location?.district
                                 ? `, ${product.location.district}`
                                 : ""}
                         </p>
 
-                        {/* Price */}
+                        {/* Rental price */}
                         <div className="mt-6 border-b border-border pb-6">
 
                             <p className="text-sm text-muted">
@@ -198,6 +211,7 @@ export default function ProductDetailsPage() {
                         <div className="grid grid-cols-2 gap-4 mt-6">
 
                             <div className="p-4 bg-background rounded-xl">
+
                                 <p className="text-sm text-muted">
                                     Condition
                                 </p>
@@ -205,9 +219,11 @@ export default function ProductDetailsPage() {
                                 <p className="font-semibold capitalize mt-1">
                                     {product.condition}
                                 </p>
+
                             </div>
 
                             <div className="p-4 bg-background rounded-xl">
+
                                 <p className="text-sm text-muted">
                                     Deposit
                                 </p>
@@ -215,6 +231,7 @@ export default function ProductDetailsPage() {
                                 <p className="font-semibold mt-1">
                                     Rs. {Number(product.deposit || 0).toLocaleString()}
                                 </p>
+
                             </div>
 
                         </div>
@@ -243,7 +260,9 @@ export default function ProductDetailsPage() {
                                 {product.availability?.startDate
                                     ? new Date(product.availability.startDate).toLocaleDateString()
                                     : "Available immediately"}
+
                                 {" — "}
+
                                 {product.availability?.endDate
                                     ? new Date(product.availability.endDate).toLocaleDateString()
                                     : "No end date specified"}
@@ -251,13 +270,90 @@ export default function ProductDetailsPage() {
 
                         </div>
 
-                        {/* Rent button */}
-                        <Link
-                            to="/login"
-                            className="mt-8 block text-center bg-accent text-white py-3 rounded-xl font-semibold hover:opacity-90 transition"
-                        >
-                            Login to rent this product
-                        </Link>
+                        {/* Rental action based on authentication and role */}
+                        <div className="mt-8">
+
+                            {/* Guest */}
+                            {!isAuthenticated && (
+                                <Link
+                                    to="/login"
+                                    className="block text-center bg-accent text-white py-3 rounded-xl font-semibold hover:opacity-90 transition"
+                                >
+                                    Login to rent this product
+                                </Link>
+                            )}
+
+                            {/* Renter */}
+                            {isAuthenticated && user?.role === "renter" && (
+                                <div className="space-y-3">
+
+                                    <div className="bg-background border border-border rounded-xl p-4">
+
+                                        <p className="font-semibold text-secondary">
+                                            Interested in renting this product?
+                                        </p>
+
+                                        <p className="text-sm text-muted mt-1">
+                                            Rental requests will be available soon.
+                                        </p>
+
+                                    </div>
+
+                                    <Link
+                                        to="/renter"
+                                        className="block text-center bg-accent text-white py-3 rounded-xl font-semibold hover:opacity-90 transition"
+                                    >
+                                        Go to Renter Dashboard
+                                    </Link>
+
+                                </div>
+                            )}
+
+                            {/* Lender */}
+                            {isAuthenticated && user?.role === "lender" && (
+                                <div className="bg-background border border-border rounded-xl p-4">
+
+                                    <p className="font-semibold text-secondary">
+                                        You are logged in as a lender
+                                    </p>
+
+                                    <p className="text-sm text-muted mt-1">
+                                        Lender accounts cannot submit rental requests.
+                                    </p>
+
+                                    <Link
+                                        to="/lender"
+                                        className="inline-block mt-3 text-accent font-semibold hover:underline"
+                                    >
+                                        Go to Lender Dashboard
+                                    </Link>
+
+                                </div>
+                            )}
+
+                            {/* Admin */}
+                            {isAuthenticated && user?.role === "admin" && (
+                                <div className="bg-background border border-border rounded-xl p-4">
+
+                                    <p className="font-semibold text-secondary">
+                                        You are logged in as an administrator
+                                    </p>
+
+                                    <p className="text-sm text-muted mt-1">
+                                        Rental requests are not available for administrator accounts.
+                                    </p>
+
+                                    <Link
+                                        to="/admin"
+                                        className="inline-block mt-3 text-accent font-semibold hover:underline"
+                                    >
+                                        Go to Admin Dashboard
+                                    </Link>
+
+                                </div>
+                            )}
+
+                        </div>
 
                     </section>
 
