@@ -1,39 +1,192 @@
+
+/*
+    ======================================================
+    IMPORT TAILWIND CSS
+    ======================================================
+
+    This imports Tailwind CSS into our project.
+
+    Tailwind provides ready-made utility classes that
+    we can use directly inside React components.
+
+    Examples:
+    bg-white       = white background
+    text-black     = black text
+    p-4            = padding
+    rounded-lg     = rounded corners
+    flex           = flexbox layout
+    items-center   = vertically align items in a flex row
+*/
 @import "tailwindcss";
 
+
+/*
+    ======================================================
+    CUSTOM MMTP THEME
+    ======================================================
+
+    @theme is a Tailwind CSS v4 feature.
+
+    It allows us to define our own design values,
+    such as colours.
+
+    Tailwind can then generate utility classes
+    from these custom theme variables.
+
+    For example:
+
+    --color-background: #f6fbfe;
+
+    Allows us to use:
+
+    bg-background
+
+    Similarly:
+
+    --color-secondary: #01303f;
+
+    Allows us to use:
+
+    text-secondary
+    bg-secondary
+*/
+
+
 @theme {
-  /* Your base colors */
+
+  /*
+      ------------------------------------------------------
+      BASE BRAND COLOURS
+      ------------------------------------------------------
+
+      These are the main colours used by the MMTP design.
+
+      --color-primary:
+      A light blue colour.
+
+      --color-secondary:
+      A dark blue colour.
+
+      --color-accent:
+      A brighter blue colour used to attract attention.
+  */
   --color-primary: #d4f0fc;
   --color-secondary: #01303f;
   --color-accent: #02a9f7;
 
-  /* Primary tints (backgrounds, cards, hover states) */
+
+  /*
+      ------------------------------------------------------
+      PRIMARY COLOUR SHADES
+      ------------------------------------------------------
+
+      These are different lightness levels of our primary
+      light-blue colour.
+
+      50  = very light
+      100 = light
+      200 = slightly darker
+
+      They can be used for backgrounds, cards and
+      hover effects.
+  */
   --color-primary-50: #f0faff;
   --color-primary-100: #d4f0fc;
   --color-primary-200: #a9e0f7;
 
-  /* Secondary shades (text, navbar, footer, dark sections) */
+
+  /*
+      ------------------------------------------------------
+      SECONDARY COLOUR SHADES
+      ------------------------------------------------------
+
+      These are darker blue shades.
+
+      They are useful for:
+      - Text
+      - Navbar
+      - Footer
+      - Dark background sections
+  */
   --color-secondary-700: #0a4a5f;
   --color-secondary-800: #01303f;
   --color-secondary-900: #011f29;
 
-  /* Accent shades (buttons, links, focus rings) */
+
+  /*
+      ------------------------------------------------------
+      ACCENT COLOUR SHADES
+      ------------------------------------------------------
+
+      Accent colours are used for important interface
+      elements such as buttons, links and focus indicators.
+
+      400 = lighter blue
+      500 = main accent blue
+      600 = darker blue
+      700 = even darker blue
+  */
   --color-accent-400: #38bdf8;
   --color-accent-500: #02a9f7;
   --color-accent-600: #0284c7;
-  --color-accent-700: #0369a1; /* links and small text, passes AA on white */
+  --color-accent-700: #0369a1; /* Darker blue for links and small text. */
 
-  /* Highlight (warm contrast for badges, ratings, "Featured") */
+
+  /*
+      ------------------------------------------------------
+      HIGHLIGHT COLOURS
+      ------------------------------------------------------
+
+      These warm colours provide contrast against
+      our blue brand colours.
+
+      Useful for:
+      - Ratings
+      - Featured product labels
+      - Highlighted information
+      - Special badges
+  */
   --color-highlight: #f59e0b;
   --color-highlight-soft: #fef3c7;
 
-  /* Neutrals (slightly blue-tinted to match the brand) */
+
+  /*
+      ------------------------------------------------------
+      NEUTRAL COLOURS
+      ------------------------------------------------------
+
+      Neutral colours are used for the general interface.
+
+      surface     = normal white card or surface
+      background  = main page background
+      border      = borders around cards and inputs
+      muted       = secondary or less prominent text
+
+      These colours have a slight blue tone to match
+      the MMTP brand.
+  */
   --color-surface: #ffffff;
   --color-background: #f6fbfe;
   --color-border: #d6e6ee;
   --color-muted: #5b7a88;
 
-  /* Status */
+
+  /*
+      ------------------------------------------------------
+      STATUS COLOURS
+      ------------------------------------------------------
+
+      These colours communicate the state of something.
+
+      success = successful actions
+      warning = caution or pending situations
+      danger  = errors or destructive actions
+
+      For example, we can use these for product statuses,
+      booking statuses and form validation messages.
+  */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
+
 }
